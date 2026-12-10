@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <esp_log.h>
 #include <esp_timer.h>
 #include "lvgl_bsp.h"
@@ -8,6 +9,7 @@
 static lv_disp_draw_buf_t disp_buf; 		// contains internal graphic buffer(s) called draw buffer(s)
 static lv_disp_drv_t disp_drv;      		// contains callback functions
 static SemaphoreHandle_t lvgl_mux = NULL;
+static TaskHandle_t lvgl_task = NULL;
 
 static const char *TAG = "LvglPort";
 
@@ -28,6 +30,11 @@ void Lvgl_unlock(void)
   	xSemaphoreGive(lvgl_mux);
 }
 
+void Lvgl_wake(void)
+{
+    xTaskNotifyGive(lvgl_task);
+}
+
 static void Lvgl_port_task(void *arg)
 {
   	uint32_t task_delay_ms = LVGL_TASK_MAX_DELAY_MS;
@@ -46,7 +53,7 @@ static void Lvgl_port_task(void *arg)
   	  	{
   	  	  	task_delay_ms = LVGL_TASK_MIN_DELAY_MS;
   	  	}
-  	  	vTaskDelay(pdMS_TO_TICKS(task_delay_ms));
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(task_delay_ms));
   	}
 }
 
@@ -66,7 +73,6 @@ void Lvgl_PortInit(int width, int height,DispFlushCb flush_cb) {
   	disp_drv.hor_res = width;
   	disp_drv.ver_res = height;
   	disp_drv.flush_cb = flush_cb;
-	disp_drv.full_refresh = 1;
   	disp_drv.draw_buf = &disp_buf;
   	lv_disp_drv_register(&disp_drv);
 
@@ -78,5 +84,7 @@ void Lvgl_PortInit(int width, int height,DispFlushCb flush_cb) {
   	ESP_ERROR_CHECK(esp_timer_create(&lvgl_tick_timer_args, &lvgl_tick_timer));
   	ESP_ERROR_CHECK(esp_timer_start_periodic(lvgl_tick_timer,LVGL_TICK_PERIOD_MS * 1000));
 
-    xTaskCreatePinnedToCore(Lvgl_port_task, "LVGL", 8 * 1024, NULL, 5, NULL, 0);
+    BaseType_t task_created = xTaskCreatePinnedToCore(Lvgl_port_task, "LVGL", 8 * 1024,
+                                                     NULL, 5, &lvgl_task, 0);
+    ESP_ERROR_CHECK(task_created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
 }

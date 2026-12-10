@@ -22,7 +22,10 @@ static void Lvgl_FlushCallback(lv_disp_drv_t *drv, const lv_area_t *area, lv_col
   	 	   	buffer++;
   	 	}
   	}
-  	RlcdPort.RLCD_Display();
+	// Combine dirty areas in the packed framebuffer before sending the frame.
+	if (lv_disp_flush_is_last(drv)) {
+		RlcdPort.RLCD_Display();
+	}
 	lv_disp_flush_ready(drv);
 }
 

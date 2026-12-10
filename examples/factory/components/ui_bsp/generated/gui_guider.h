@@ -45,7 +45,6 @@ typedef struct
 	lv_obj_t *screen_cont_4;
 	lv_obj_t *screen_img_6;
 	lv_obj_t *screen_label_17;
-	lv_obj_t *screen_label_16;
 	lv_obj_t *screen_label_15;
 }lv_ui;
 

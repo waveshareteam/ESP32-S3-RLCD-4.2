@@ -3,6 +3,7 @@
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
 #include "codec_bsp.h"
+#include "es7210_adc.h"
 #include "i2c_bsp.h"
 
 extern const uint8_t music_pcm_start[] asm("_binary_canon_pcm_start");
@@ -50,6 +51,13 @@ i2cbus_(i2cbus)
     codec_cfg.out_mode         = CODEC_I2S_MODE_TDM;
     codec_cfg.in_use_tdm       = false;
     codec_cfg.reuse_dev        = false;
+    if (strcmp(strName, "S3_RLCD_4_2") == 0) {
+        // MIC1 and MIC2 are connected to ADC1 and ADC2. ADC3 is speaker feedback.
+        // Keep both directions in standard I2S on their shared clock pins.
+        codec_cfg.in_mode = CODEC_I2S_MODE_STD;
+        codec_cfg.out_mode = CODEC_I2S_MODE_STD;
+        codec_cfg.es7210_mic_mask = ES7210_SEL_MIC1 | ES7210_SEL_MIC2;
+    }
     ESP_ERROR_CHECK(init_codec(&codec_cfg));
     playback = get_playback_handle();
     record   = get_record_handle();

@@ -48,6 +48,7 @@ typedef struct {
     codec_i2s_mode_t out_mode;        /*!< I2S output mode */
     bool             in_use_tdm;      /*!< Whether codec use TDM mode for input (codec use TDM, I2S can use STD mode) */
     bool             reuse_dev;       /*!< Use same handle for both input and output */
+    uint8_t          es7210_mic_mask; /*!< ES7210 input mask. Zero uses the default selection. */
 } codec_init_cfg_t;
 
 /**

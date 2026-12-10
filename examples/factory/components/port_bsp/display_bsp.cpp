@@ -177,7 +177,7 @@ void DisplayPort::RLCD_Init() {
 	RLCD_SendCommand(0xD0);
 	RLCD_SendData(0xFF);
 
-	RLCD_SendCommand(0x38);
+	RLCD_SendCommand(0x39);
 	RLCD_SendCommand(0x29);
 
     RLCD_ColorClear(ColorWhite);

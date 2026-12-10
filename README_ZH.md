@@ -47,7 +47,7 @@ ESP32-S3-RLCD-4.2 是一块 AIoT 开发板，采用 ESP32-S3-WROOM-1-N16R8 模�
 4. Windows 运行 `flash_combined.bat COMx`，Linux 运行 `./flash_combined.sh /dev/ttyACM0`。
 5. 如果开发板未自动重启，请手动复位。
 
-出厂固件（恢复开箱演示）：在 [`firmware`](firmware/) 目录下载文件名带 `FactoryOnly` 的文件，源码位于 [`examples/factory`](examples/factory/)。
+如需恢复开箱演示，请查看[出厂固件下载和烧录说明](firmware/README_ZH.md)。[出厂工程](examples/factory/README_ZH.md)提供三秒录音测试，并分别显示 MIC1 和 MIC2 的电平。
 
 ## 🧪 示例
 

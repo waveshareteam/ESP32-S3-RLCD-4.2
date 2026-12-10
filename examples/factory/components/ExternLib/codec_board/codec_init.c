@@ -152,7 +152,7 @@ static int _i2s_init(uint8_t port, esp_codec_dev_type_t dev_type, codec_init_cfg
     chan_cfg.auto_clear = true;
     i2s_std_config_t std_cfg = {
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(16000),
-        .slot_cfg = I2S_STD_MSB_SLOT_DEFAULT_CONFIG(32, I2S_SLOT_MODE_STEREO),
+        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(32, I2S_SLOT_MODE_STEREO),
         .gpio_cfg = {
             .mclk = i2s_cfg.mclk,
             .bclk = i2s_cfg.bclk,
@@ -497,6 +497,9 @@ int init_codec(codec_init_cfg_t *cfg)
                 };
                 if (cfg->in_use_tdm || (cfg->in_mode == CODEC_I2S_MODE_TDM)) {
                     es7210_cfg.mic_selected |= ES7210_SEL_MIC2 | ES7210_SEL_MIC4;
+                }
+                if (cfg->es7210_mic_mask != 0) {
+                    es7210_cfg.mic_selected = cfg->es7210_mic_mask;
                 }
                 codec_res.in_codec_if = es7210_codec_new(&es7210_cfg);
             } break;
